@@ -13,6 +13,7 @@ use App\Http\Controllers\Controller;
 use App\Services\Companies\CompanyService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class CompanyController extends Controller
 {
@@ -38,6 +39,18 @@ class CompanyController extends Controller
 
         return (new UploadCompanyLogoResponse($result))->response()->setStatusCode(201)
             ->header('ETag', '"'.$result['version'].'"')->header('X-Api-Id', 'API-01.01.01-011');
+    }
+
+    public function getCompanyLogo(Request $request, string $companyId): Response
+    {
+        $image = $this->companies->getCompanyLogo($request->user(), $companyId, $request->attributes->get('trace_id'));
+
+        return response($image['bytes'], 200, [
+            'Content-Type' => $image['mime'],
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+            'X-Api-Id' => 'API-01.01.01-012',
+        ]);
     }
 
     public function getCompany(Request $request, string $companyId): JsonResponse

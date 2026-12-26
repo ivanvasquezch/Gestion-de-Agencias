@@ -22,5 +22,8 @@ interface CompanyService
 
     public function uploadCompanyLogo(User $actor, string $companyId, \SplFileInfo $file, string $requestKey, string $traceId): array;
 
+    /** @return array{bytes: string, mime: string} */
+    public function getCompanyLogo(User $actor, string $companyId, string $traceId): array;
+
     public function getCompany(User $actor, string $companyId, string $traceId): Company;
 }

@@ -174,13 +174,29 @@ class CompanyServiceImpl implements CompanyService
         }
     }
 
-    public function getCompany(User $actor, string $companyId, string $traceId): Company
+    private function authorizedCompany(User $actor, string $companyId): Company
     {
         if (! $actor->enabled) {
             throw new AuthorizationException('La cuenta no está habilitada.');
         }
         $company = Company::query()->visibleTo($actor)->whereKey($companyId)->firstOrFail();
         Gate::forUser($actor)->authorize('view', $company);
+
+        return $company;
+    }
+
+    public function getCompanyLogo(User $actor, string $companyId, string $traceId): array
+    {
+        $company = $this->authorizedCompany($actor, $companyId);
+        $image = $this->logoManager->read($company);
+        $this->audit->record($actor, $company, 'API-01.01.01-012', $traceId);
+
+        return $image;
+    }
+
+    public function getCompany(User $actor, string $companyId, string $traceId): Company
+    {
+        $company = $this->authorizedCompany($actor, $companyId);
         $this->audit->record($actor, $company, 'API-01.01.01-004', $traceId);
 
         return $company;

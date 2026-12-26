@@ -12,5 +12,6 @@ Route::middleware([AssignApiTrace::class, 'auth:sanctum', EnsureAccountEnabled::
     Route::post('/company-logos', [CompanyController::class, 'uploadCompanyLogo'])->name('companies.uploadCompanyLogo');
     Route::post('/companies', [CompanyController::class, 'registerCompany'])->name('companies.registerCompany');
     Route::get('/companies', [CompanyController::class, 'searchCompanies'])->name('companies.searchCompanies');
+    Route::get('/companies/{companyId}/logo', [CompanyController::class, 'getCompanyLogo'])->whereUuid('companyId')->name('companies.getCompanyLogo');
     Route::get('/companies/{companyId}', [CompanyController::class, 'getCompany'])->whereUuid('companyId')->name('companies.getCompany');
 });

@@ -58,6 +58,34 @@ class CompanyLogoTest extends TestCase
         $this->assertCount(1, Storage::disk('local')->allFiles());
     }
 
+    public function test_logo_read_is_private_and_bound_to_the_visible_company(): void
+    {
+        $company = $this->setupCompany();
+        $logo = '/api/v1/companies/'.$company->id.'/logo';
+        $this->getJson($logo)->assertNotFound();
+        $file = UploadedFile::fake()->image('marca.png');
+        $this->upload($company->id, $file)->assertCreated();
+        $member = User::factory()->create();
+        $this->actingAs($member);
+        $this->getJson($logo)->assertNotFound();
+        DB::table('company_users')->insert([
+            'company_id' => $company->id, 'user_id' => $member->id, 'role_code' => 'admin', 'enabled' => true,
+        ]);
+        $this->getJson($logo)->assertOk()->assertHeader('Content-Type', 'image/png')
+            ->assertHeader('X-Api-Id', 'API-01.01.01-012')->assertHeader('Cache-Control', 'no-store, private')
+            ->assertHeader('X-Content-Type-Options', 'nosniff')->assertContent($file->get());
+        $this->assertDatabaseHas('audit_events', [
+            'company_id' => $company->id, 'actor_id' => $member->id, 'operation' => 'API-01.01.01-012',
+        ]);
+        Storage::disk('local')->delete(DB::table('logo_uploads')->sole()->object_key);
+        $this->getJson($logo)->assertNotFound();
+    }
+
+    public function test_logo_requires_authentication(): void
+    {
+        $this->getJson('/api/v1/companies/'.Str::uuid().'/logo')->assertUnauthorized();
+    }
+
     public function test_company_and_permission_are_required_before_persistence(): void
     {
         $company = $this->setupCompany();

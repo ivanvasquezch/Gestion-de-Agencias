@@ -5,6 +5,7 @@ namespace App\Support\Companies;
 use App\Exceptions\CompanyOperationException;
 use App\Models\Company;
 use App\Models\User;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -53,6 +54,25 @@ class CompanyLogoManager
         $company->updated_by = $actor->id;
         $company->version++;
         $company->saveOrFail();
+    }
+
+    /** @return array{bytes: string, mime: string} */
+    public function read(Company $company): array
+    {
+        $logo = $company->logo_id === null ? null : DB::table('logo_uploads')
+            ->where('id', $company->logo_id)->whereNotNull('claimed_at')->first();
+        if (! $logo || ! preg_match('~\Acompany-logos/[A-Za-z0-9/_-]+\.(png|jpe?g|webp)\z~iD', $logo->object_key)) {
+            throw new ModelNotFoundException;
+        }
+
+        $bytes = Storage::disk('local')->get($logo->object_key);
+        if (! is_string($bytes) || strlen($bytes) !== (int) $logo->size_bytes
+            || ! in_array($logo->media_type, ['image/png', 'image/jpeg', 'image/webp'], true)
+            || (@getimagesizefromstring($bytes)['mime'] ?? null) !== $logo->media_type) {
+            throw new ModelNotFoundException;
+        }
+
+        return ['mime' => $logo->media_type, 'bytes' => $bytes];
     }
 
     public function discard(string $path): void
