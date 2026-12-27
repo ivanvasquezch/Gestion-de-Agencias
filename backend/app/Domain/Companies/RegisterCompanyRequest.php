@@ -375,7 +375,7 @@ class RegisterCompanyRequest extends BaseRequest
 
     public function authorize(): bool
     {
-        return Gate::forUser($this->user())->allows('companies.logo.upload');
+        return Gate::forUser($this->user())->allows('companies.create');
     }
 
     protected function prepareForValidation(): void
