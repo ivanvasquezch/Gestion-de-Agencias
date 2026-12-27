@@ -3,7 +3,6 @@
 namespace App\Domain\Companies;
 
 use App\Exceptions\CompanyOperationException;
-use App\Models\Company;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
@@ -14,7 +13,7 @@ class UploadCompanyLogoRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return Gate::allows('uploadCompanyLogo', Company::class);
+        return Gate::forUser($this->user())->allows('companies.logo.upload');
     }
 
     public function rules(): array

@@ -166,7 +166,10 @@ class CompanyApiTest extends TestCase
 
         $retry = $this->store($this->payload(['tax_number' => '000000001']), $key);
 
-        $retry->assertCreated()->assertExactJson($first->json());
+        $retry->assertCreated()->assertExactJson($first->json())
+            ->assertHeader('ETag', '"1"')
+            ->assertHeader('Location', route('companies.getCompany', ['companyId' => $first->json('data.id')]))
+            ->assertHeader('X-Api-Id', 'API-01.01.01-001');
         $this->assertDatabaseCount('company_transitions', 1);
         $this->assertDatabaseCount('companies', 1);
         $this->assertDatabaseCount('audit_events', 1);
@@ -321,7 +324,7 @@ class CompanyApiTest extends TestCase
         Company::factory()->create(['legal_name' => 'Beta', 'status' => 'PENDING']);
         $this->actingAs($actor);
 
-        $this->getJson('/api/v1/companies?status=PENDING&country=US&per_page=1')->assertOk()
+        $this->getJson('/api/v1/companies?status=PENDING&country=US&per_page=1')->assertOk()->assertHeader('X-Api-Id', 'API-01.01.01-003')
             ->assertJsonPath('total', 2)->assertJsonPath('per_page', 1)->assertJsonPath('data.0.id', $alpha->id)
             ->assertJsonCount(1, 'data')->assertJsonMissingPath('data.0.tax_number');
         $this->getJson('/api/v1/companies?q=Zulu')->assertOk()->assertJsonPath('total', 1);

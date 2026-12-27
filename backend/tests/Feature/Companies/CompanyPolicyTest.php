@@ -20,6 +20,10 @@ class CompanyPolicyTest extends TestCase
         $user = User::factory()->create($attributes);
 
         $this->assertSame($expected, Gate::forUser($user)->allows('create', Company::class));
+        $this->assertSame($expected, Gate::forUser($user)->allows('companies.create'));
+        foreach (['companies.logo.upload', 'companies.activate', 'companies.suspend', 'companies.reactivate', 'companies.deactivate', 'companies.reinstate'] as $permission) {
+            $this->assertSame($expected, Gate::forUser($user)->allows($permission));
+        }
     }
 
     public static function actorPermissions(): array
@@ -41,10 +45,10 @@ class CompanyPolicyTest extends TestCase
             'company_id' => $company->id, 'user_id' => $user->id, 'role_code' => $role, 'enabled' => $enabled,
         ]);
 
-        $result = Gate::forUser($user)->inspect('view', $company);
+        $result = Gate::forUser($user)->inspect('companies.view', $company);
 
         $this->assertSame($expected, $result->allowed());
-        $this->assertSame($expected, Gate::forUser($user)->allows('viewAny', Company::class));
+        $this->assertSame($expected, Gate::forUser($user)->allows('companies.list'));
         if (! $expected) {
             $this->assertSame(404, $result->status());
         }
@@ -65,10 +69,10 @@ class CompanyPolicyTest extends TestCase
         $company = Company::factory()->create();
         DB::table('company_users')->insert(['company_id' => $company->id, 'user_id' => $user->id, 'role_code' => 'admin']);
 
-        $result = Gate::forUser($user)->inspect('view', $company);
+        $result = Gate::forUser($user)->inspect('companies.view', $company);
 
         $this->assertFalse($result->allowed());
-        $this->assertFalse(Gate::forUser($user)->allows('viewAny', Company::class));
+        $this->assertFalse(Gate::forUser($user)->allows('companies.list'));
     }
 
     public function test_global_administrator_can_view_across_companies_but_members_cannot(): void
@@ -77,7 +81,7 @@ class CompanyPolicyTest extends TestCase
         $member = User::factory()->create();
         $company = Company::factory()->create();
 
-        $this->assertTrue(Gate::forUser($global)->allows('view', $company));
-        $this->assertSame(404, Gate::forUser($member)->inspect('view', $company)->status());
+        $this->assertTrue(Gate::forUser($global)->allows('companies.view', $company));
+        $this->assertSame(404, Gate::forUser($member)->inspect('companies.view', $company)->status());
     }
 }

@@ -22,6 +22,15 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(Company::class, CompanyPolicy::class);
+        Gate::define('companies.create', [CompanyPolicy::class, 'create']);
+        Gate::define('companies.list', [CompanyPolicy::class, 'viewAny']);
+        Gate::define('companies.view', [CompanyPolicy::class, 'view']);
+        Gate::define('companies.logo.upload', [CompanyPolicy::class, 'uploadCompanyLogo']);
+        Gate::define('companies.activate', [CompanyPolicy::class, 'activate']);
+        Gate::define('companies.suspend', [CompanyPolicy::class, 'suspend']);
+        Gate::define('companies.reactivate', [CompanyPolicy::class, 'reactivate']);
+        Gate::define('companies.deactivate', [CompanyPolicy::class, 'deactivate']);
+        Gate::define('companies.reinstate', [CompanyPolicy::class, 'reinstate']);
         RateLimiter::for('login', function (Request $request): array {
             $email = $request->input('email');
             $identity = is_string($email) ? mb_strtolower(trim($email)) : '<invalid>';

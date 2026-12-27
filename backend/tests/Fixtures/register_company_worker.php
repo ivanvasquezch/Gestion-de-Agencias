@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use App\Domain\Companies\RegisterCompanyRequest;
 use App\Exceptions\CompanyOperationException;
 use App\Models\User;
 use App\Services\Companies\CompanyService;
@@ -28,8 +29,9 @@ try {
         }
         usleep(10000);
     }
-    $result = app(CompanyService::class)->registerCompany($actor, $payload, $argv[2], (string) Str::uuid());
-    echo json_encode(['status' => 201, 'body' => $result], JSON_THROW_ON_ERROR);
+    $request = RegisterCompanyRequest::fromPayload($payload, $actor, $argv[2]);
+    $result = app(CompanyService::class)->registerCompany($actor, $request, $argv[2], (string) Str::uuid());
+    echo json_encode(['status' => 201, 'body' => $result->snapshot()], JSON_THROW_ON_ERROR);
 } catch (CompanyOperationException $exception) {
     echo json_encode(['status' => $exception->status, 'code' => $exception->errorCode], JSON_THROW_ON_ERROR);
 } catch (Throwable $exception) {

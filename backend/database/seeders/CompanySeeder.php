@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Domain\Companies\RegisterCompanyRequest;
 use App\Models\User;
 use App\Services\Companies\CompanyService;
 use Illuminate\Database\Seeder;
@@ -26,7 +27,9 @@ class CompanySeeder extends Seeder
                 'legal_name' => 'Compañía de ejemplo '.$number,
                 'tax_type' => null, 'tax_number' => null,
             ]);
-            app(CompanyService::class)->registerCompany($actor, $payload, (string) Str::uuid(), (string) Str::uuid());
+            $key = (string) Str::uuid();
+            $request = RegisterCompanyRequest::fromPayload($payload, $actor, $key);
+            app(CompanyService::class)->registerCompany($actor, $request, $key, (string) Str::uuid());
         }
     }
 }

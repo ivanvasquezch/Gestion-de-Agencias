@@ -19,6 +19,31 @@ class CompanyPolicy
         return $user->enabled && $user->is_superadmin && $this->tokenAllows($user, 'companies.logo.upload');
     }
 
+    public function activate(User $user): bool
+    {
+        return $user->enabled && $user->is_superadmin && $this->tokenAllows($user, 'companies.activate');
+    }
+
+    public function suspend(User $user): bool
+    {
+        return $user->enabled && $user->is_superadmin && $this->tokenAllows($user, 'companies.suspend');
+    }
+
+    public function reactivate(User $user): bool
+    {
+        return $user->enabled && $user->is_superadmin && $this->tokenAllows($user, 'companies.reactivate');
+    }
+
+    public function deactivate(User $user): bool
+    {
+        return $user->enabled && $user->is_superadmin && $this->tokenAllows($user, 'companies.deactivate');
+    }
+
+    public function reinstate(User $user): bool
+    {
+        return $user->enabled && $user->is_superadmin && $this->tokenAllows($user, 'companies.reinstate');
+    }
+
     public function viewAny(User $user): bool
     {
         return $user->enabled && $this->tokenAllows($user, 'companies.list') && ($user->is_superadmin || DB::table('company_users')

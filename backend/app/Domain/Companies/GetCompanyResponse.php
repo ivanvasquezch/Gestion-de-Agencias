@@ -2,13 +2,19 @@
 
 namespace App\Domain\Companies;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\JsonResource;
 
-class GetCompanyResponse extends JsonResource
+class GetCompanyResponse extends CompanyResultResource
 {
-    public function toArray(Request $request): array
+    public function __construct(CompanyDetails $data)
     {
-        return CompanyDetails::fromModel($this->resource);
+        parent::__construct($data, []);
+    }
+
+    public function withResponse(Request $request, JsonResponse $response): void
+    {
+        $response->header('ETag', '"'.$this->getData()->getVersion().'"')
+            ->header('X-Api-Id', 'API-01.01.01-004');
     }
 }
